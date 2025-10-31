@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ideathon Registration Portal for Students</title>
+  <meta name="description" content="Ideathon Registration Portal for Students - Register and log in to access the official submission Google Form." />
+  <style>
+    :root{
+      --bg1: #2b7cff;
+      --bg2: #6a00ff;
+      --bg3: #00d4ff;
+      --card-bg: rgba(255,255,255,0.1);
+      --card-stroke: rgba(255,255,255,0.3);
+      --text: #f8fbff;
+      --muted: #cfe2ff;
+      --accent: #7cf3e3;
+      --good: #5df28f;
+      --warn: #ffd166;
+      --danger: #ff6b6b;
+      --shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    /* Global reset */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 15% 15%, #4fb1ff22, transparent 60%),
+                  radial-gradient(1000px 600px at 85% 20%, #9b5cff22, transparent 60%),
+                  linear-gradient(135deg, #0b1020, #0a0f1e 40%, #0b132b);
+      overflow-x: hidden;
+    }
+
+    /* Animated gradient blobs */
+    .blob{
+      position: fixed;
+      filter: blur(60px);
+      opacity: 0.6;
+      z-index: -2;
+      pointer-events: none;
+    }
+    .blob.b1{ width: 60vmax; height: 60vmax; background: radial-gradient(circle at 30% 30%, var(--bg1), transparent 60%); top: -20vmax; left: -15vmax; animation: float1 18s ease-in-out infinite; }
+    .blob.b2{ width: 55vmax; height: 55vmax; background: radial-gradient(circle at 70% 40%, var(--bg2), transparent 60%); top: -10vmax; right: -20vmax; animation: float2 22s ease-in-out infinite; }
+    .blob.b3{ width: 55vmax; height: 55vmax; background: radial-gradient(circle at 50% 70%, var(--bg3), transparent 60%); bottom: -25vmax; left: 10vmax; animation: float3 26s ease-in-out infinite; }
+    @keyframes float1{ 0%,100%{transform: translateY(0)} 50%{transform: translateY(30px)} }
+    @keyframes float2{ 0%,100%{transform: translateY(0)} 50%{transform: translateY(-40px)} }
+    @keyframes float3{ 0%,100%{transform: translateY(0)} 50%{transform: translateY(35px)} }
+
+    .wrap{
+      min-height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 24px;
+    }
+
+    header{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 0;
+    }
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(to right, #ffffff, #dff7ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 0 rgba(255,255,255,0.7);
+    }
+    .brand img{
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.25));
+      border-radius: 8px;
+      background: #ffffff10;
+      padding: 6px;
+      backdrop-filter: blur(6px);
+    }
+    .brand h1{
+      margin: 0;
+      font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+    }
+    .brand h1 small{
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0;
+    }
+
+    main{
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .card{
+      width: 100%;
+      max-width: 880px;
+      background: linear-gradient(180deg, #ffffff0f, #ffffff06);
+      border: 1px solid var(--card-stroke);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    .card-head{
+      display: flex;
+      gap: 8px;
+      padding: 16px;
+      background: linear-gradient(90deg, #ffffff10, #ffffff05);
+      border-bottom: 1px solid var(--card-stroke);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card-head .title{
+      font-size: 1rem;
+      color: #e8f3ff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge{
+      font-size: 0.7rem;
+      color: #05213a;
+      background: linear-gradient(90deg, #7cf3e3, #44d2c9);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .tabs{
+      display: inline-flex;
+      background: #ffffff10;
+      border: 1px solid var(--card-stroke);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .tab{
+      padding: 10px 16px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+      background: transparent;
+      border: 0;
+    }
+    .tab.active{
+      color: #05101d;
+      background: linear-gradient(180deg, #c8f6ff, #a5e4ff);
+    }
+
+    .card-body{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+    @media (max-width: 860px){
+      .card-body{ grid-template-columns: 1fr; }
+    }
+
+    .left{
+      padding: 24px;
+      border-right: 1px solid var(--card-stroke);
+    }
+    @media (max-width: 860px){
+      .left{ border-right: none; border-bottom: 1px solid var(--card-stroke); }
+    }
+
+    .right{
+      padding: 24px;
+      position: relative;
+      background:
+        radial-gradient(700px 300px at 120% 40%, #7cf3e31a, transparent),
+        radial-gradient(600px 250px at -20% 80%, #44d2c91c, transparent);
+      overflow: hidden;
+    }
+
+    form{
+      display: grid;
+      gap: 14px;
+      animation: fadeSlide 0.35s ease both;
+    }
+    @keyframes fadeSlide{
+      from{ opacity: 0; transform: translateY(8px) }
+      to{ opacity: 1; transform: translateY(0) }
+    }
+
+    .field{
+      display: grid;
+      gap: 6px;
+    }
+    label{
+      font-size: 0.85rem;
+      color: #e3f2ff;
+    }
+    input{
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #ffffff40;
+      background: #0f1a2a80;
+      color: var(--text);
+      outline: none;
+      transition: border 0.2s ease, background 0.2s ease;
+    }
+    input::placeholder{ color: #cfe2ff9c; }
+    input:focus{
+      border-color: #7cf3e3;
+      background: #0f1a2aa6;
+    }
+
+    .row{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px){
+      .row{ grid-template-columns: 1fr; }
+    }
+
+    .help{
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .btn{
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #05101d;
+      background: linear-gradient(90deg, #7cf3e3, #44d2c9);
+      box-shadow: 0 8px 18px rgba(68,210,201,0.35);
+      transition: transform 0.06s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn:active{ transform: translateY(0); box-shadow: 0 4px 10px rgba(68,210,201,0.25); }
+
+    .btn-outline{
+      background: transparent;
+      color: var(--text);
+      border: 1px solid #ffffff54;
+      box-shadow: none;
+    }
+    .btn-outline:hover{ border-color: #7cf3e3; }
+
+    .error{
+      background: linear-gradient(180deg, #ff6b6b30, transparent);
+      border: 1px solid #ff6b6b66;
+      color: #ffe9e9;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .ok{
+      background: linear-gradient(180deg, #37ff9a21, transparent);
+      border: 1px solid #2ee68d66;
+      color: #e1ffee;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .illus{
+      position: absolute;
+      right: -40px;
+      bottom: -40px;
+      width: 380px;
+      height: 380px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #aaf7ff, #66e6ff 35%, transparent 36%),
+                  conic-gradient(from 0deg, #7cf3e3 0 20%, #8edff8 20% 40%, #6ac9ff 40% 60%, #a694ff 60% 80%, #44d2c9 80% 100%);
+      filter: blur(6px) saturate(120%);
+      opacity: 0.16;
+      animation: spinOrb 24s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes spinOrb{
+      to{ transform: rotate(360deg); }
+    }
+
+    /* Success screen */
+    .success{
+      display: none;
+      padding: 26px;
+      text-align: center;
+    }
+    .big-check{
+      --s: 94px;
+      width: var(--s);
+      height: var(--s);
+      margin: 6px auto 14px;
+      border-radius: 50%;
+      border: 3px solid #6ff0c0;
+      display: grid;
+      place-items: center;
+      position: relative;
+      box-shadow: 0 0 0 8px rgba(111,240,192,0.08), 0 12px 30px rgba(0,0,0,0.25) inset;
+      animation: popIn 420ms cubic-bezier(.2,.85,.2,1.4) both;
+      background: radial-gradient(circle at 30% 30%, #9fffe0 0 5%, #5df2c1 5% 25%, #0f213b 26%);
+    }
+    .big-check svg{
+      width: 56%;
+      height: 56%;
+      stroke: #042818;
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: draw 700ms 200ms ease forwards;
+      filter: drop-shadow(0 2px 0 #b7ffe1);
+    }
+    @keyframes popIn{
+      0%{ transform: scale(0.7); opacity: 0 }
+      70%{ transform: scale(1.06); opacity: 1 }
+      100%{ transform: scale(1) }
+    }
+    @keyframes draw{
+      to{ stroke-dashoffset: 0; }
+    }
+    .success h2{
+      margin: 10px 0 6px;
+      font-size: 1.25rem;
+      color: #e8fff6;
+    }
+    .success p{
+      margin: 0 0 16px;
+      color: #c6ffe9;
+    }
+    .countdown{
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: #d7fff0;
+    }
+    .bar{
+      height: 6px;
+      width: 100%;
+      background: #ffffff24;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar > span{
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7cf3e3, #44d2c9);
+      animation: fill 5s linear forwards;
+      border-radius: 999px;
+    }
+    @keyframes fill{ to{ width: 100% } }
+
+    /* Confetti */
+    .confetti{
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 5;
+    }
+    .confetti-piece{
+      position: absolute;
+      width: 8px; height: 14px;
+      opacity: 0;
+      transform-origin: left top;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall{
+      0%{
+        opacity: 0;
+        transform: translateY(-12vh) rotateZ(0deg) rotateX(0deg);
+      }
+      10%{ opacity: 1; }
+      100%{
+        transform: translateY(105vh) rotateZ(360deg) rotateX(180deg);
+        opacity: 0;
+      }
+    }
+
+    footer{
+      text-align: center;
+      padding: 0 12px 22px;
+      color: #b9d8ff;
+      font-size: 0.85rem;
+    }
+    .link{
+      color: #7cf3e3;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+    .link:hover{ border-color: #7cf3e3; }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      .blob, .illus, .big-check, .big-check svg, .bar > span { animation: none !important; }
+    }
+  </style>
+<link type="text/css" rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+  <!-- Soft animated blobs -->
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand" title="Your University">
+        <!-- Replace src with your actual university logo file -->
+        <img id="univLogo" src="university-logo.png" alt="University logo" onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2252%22 height=%2252%22 viewBox=%220 0 64 64%22><defs><linearGradient id=%22g%22 x1=%220%22 x2=%221%22 y1=%220%22 y2=%221%22><stop offset=%220%25%22 stop-color=%22%237cf3e3%22/><stop offset=%22100%25%22 stop-color=%22%2344d2c9%22/></linearGradient></defs><rect rx=%2210%22 width=%2264%22 height=%2264%22 fill=%22%2310253a%22/><path d=%22M6 26L32 14l26 12-26 12L6 26Zm10 8v10c0 2 7 6 16 6s16-4 16-6V34%22 fill=%22url(%23g)%22/></svg>'" />
+
+        <h1>
+          Ideathon Registration Portal for Students
+          <small>Register, log in, and proceed to the official submission form</small>
+        </h1>
+      </div>
+    </header>
+
+    <main>
+      <section class="card" role="region" aria-labelledby="portalTitle">
+        <div class="card-head">
+          <div class="title" id="portalTitle">
+            🎓 Student Access
+            <span class="badge">Open for submissions</span>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="Registration and Login">
+            <button class="tab active" role="tab" aria-selected="true" id="tab-register" data-target="register">Register</button>
+            <button class="tab" role="tab" aria-selected="false" id="tab-login" data-target="login">Log in</button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Forms column -->
+          <div class="left">
+            <!-- Alerts -->
+            <div id="msgError" class="error" role="alert"></div>
+            <div id="msgOk" class="ok" role="status"></div>
+
+            <!-- Register form -->
+            <form id="formRegister" autocomplete="off" aria-labelledby="tab-register">
+              <div class="field">
+                <label for="regName">Full name</label>
+                <input id="regName" name="name" type="text" placeholder="e.g., Aditi Kumar" autocomplete="name" />
+              </div>
+
+              <div class="field">
+                <label for="regId">Student ID <span class="help">(5–20 letters/numbers)</span></label>
+                <input id="regId" name="studentId" type="text" placeholder="e.g., STU2025123" required />
+              </div>
+
+              <div class="field">
+                <label for="regEmail">Email (optional)</label>
+                <input id="regEmail" name="email" type="email" placeholder="name@university.edu" autocomplete="email" />
+              </div>
+
+              <div class="row">
+                <div class="field">
+                  <label for="regPass">Password <span class="help">(min 8, letters & numbers)</span></label>
+                  <input id="regPass" name="password" type="password" placeholder="Create a strong password" required />
+                </div>
+                <div class="field">
+                  <label for="regPass2">Confirm password</label>
+                  <input id="regPass2" name="password2" type="password" placeholder="Re-enter password" required />
+                </div>
+              </div>
+
+              <div class="row" style="align-items: center; margin-top: 4px;">
+                <button class="btn" type="submit">Create account</button>
+                <button class="btn btn-outline" type="button" id="toLogin">I already have an account</button>
+              </div>
+
+              <div class="help">By registering you agree to the event terms and privacy notice.</div>
+            </form>
+
+            <!-- Login form -->
+            <form id="formLogin" autocomplete="off" aria-labelledby="tab-login" style="display:none;">
+              <div class="field">
+                <label for="logId">Student ID</label>
+                <input id="logId" name="studentId" type="text" placeholder="Your Student ID" required />
+              </div>
+
+              <div class="field">
+                <label for="logPass">Password</label>
+                <input id="logPass" name="password" type="password" placeholder="Your password" required />
+              </div>
+
+              <div class="row" style="align-items: center; margin-top: 4px;">
+                <button class="btn" type="submit">Log in</button>
+                <button class="btn btn-outline" type="button" id="toRegister">Create a new account</button>
+              </div>
+
+              <div class="help">Forgot your password? Contact the event team to reset.</div>
+            </form>
+
+            <!-- Success view (shown after login) -->
+            <div id="successView" class="success" aria-live="polite">
+              <div class="big-check" aria-hidden="true">
+                <svg viewBox="0 0 64 64">
+                  <path d="M18 34l9 9 19-21" />
+                </svg>
+              </div>
+              <h2>You're in! 🎉</h2>
+              <p>Thanks for registering. Continue to the Google Form to submit your details.</p>
+
+              <a id="formLinkBtn" class="btn" href="#" target="_blank" rel="noopener">Open Google Form</a>
+
+              <div class="countdown">
+                Redirecting in <span id="count">5</span> seconds...
+                <div class="bar"><span></span></div>
+              </div>
+
+              <div style="margin-top: 12px;">
+                <button type="button" class="btn btn-outline" id="stayHere">Stay on this page</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Visuals column -->
+          <div class="right">
+            <h3 style="margin:0 0 10px; color:#e8f6ff">Welcome to the Ideathon</h3>
+            <p style="margin:0 0 12px; color:#cfe7ff">
+              Register once using your Student ID. After logging in, you'll be redirected to the official submission form.
+            </p>
+            <ul style="margin:0; padding-left: 18px; color:#cfe7ff; line-height: 1.5;">
+              <li>Secure demo storage in your browser</li>
+              <li>Fast access to the Google Form</li>
+              <li>Beautiful animations to celebrate your login</li>
+            </ul>
+
+            <div class="illus" aria-hidden="true"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      © <span id="year"></span> Your University • Need help? Email the organizing team
+      • <a class="link" href="#" id="clearDemo">Clear demo data</a>
+    </footer>
+  </div>
+
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+
+  <script>
+    // CONFIG
+    const FORM_URL = "https://forms.gle/rksLZ8ngCvFEzhMZ9"; // Your Google Form link
+    const DB_KEY = "ideathon_students_v1";
+    const REDIRECT_SECONDS = 5;
+
+    // Helpers
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    const msgError = $("#msgError");
+    const msgOk = $("#msgOk");
+
+    function showError(text){
+      msgOk.style.display = "none";
+      msgError.textContent = text;
+      msgError.style.display = "block";
+    }
+    function showOk(text){
+      msgError.style.display = "none";
+      msgOk.textContent = text;
+      msgOk.style.display = "block";
+    }
+
+    // Local "DB"
+    function loadDB(){
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch(e){
+        return {};
+      }
+    }
+    function saveDB(db){
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    // Crypto helpers
+    const enc = new TextEncoder();
+    function toB64(buf){
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function fromB64(b64){
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+    async function hashPassword(password, saltBytes){
+      const pw = enc.encode(password);
+      // concat salt + password
+      const combined = new Uint8Array(saltBytes.length + pw.length);
+      combined.set(saltBytes, 0);
+      combined.set(pw, saltBytes.length);
+      const digest = await crypto.subtle.digest("SHA-256", combined);
+      return toB64(digest);
+    }
+
+    // Tabs
+    const tabs = $$(".tab");
+    const formRegister = $("#formRegister");
+    const formLogin = $("#formLogin");
+    const successView = $("#successView");
+    function setTab(target){
+      tabs.forEach(t => {
+        const is = t.dataset.target === target;
+        t.classList.toggle("active", is);
+        t.setAttribute("aria-selected", String(is));
+      });
+      formRegister.style.display = target === "register" ? "grid" : "none";
+      formLogin.style.display = target === "login" ? "grid" : "none";
+      successView.style.display = "none";
+      msgError.style.display = "none";
+      msgOk.style.display = "none";
+    }
+    tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.target)));
+    $("#toLogin").addEventListener("click", () => setTab("login"));
+    $("#toRegister").addEventListener("click", () => setTab("register"));
+
+    // Register handler
+    formRegister.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = $("#regName").value.trim();
+      const id = $("#regId").value.trim();
+      const email = $("#regEmail").value.trim();
+      const pass = $("#regPass").value;
+      const pass2 = $("#regPass2").value;
+
+      const idOk = /^[A-Za-z0-9-]{5,20}$/.test(id);
+      if(!idOk){
+        showError("Student ID must be 5–20 characters (letters, numbers, or hyphen).");
+        return;
+      }
+      if(pass.length < 8 || !/[A-Za-z]/.test(pass) || !/[0-9]/.test(pass)){
+        showError("Password must be at least 8 characters and include letters and numbers.");
+        return;
+      }
+      if(pass !== pass2){
+        showError("Passwords do not match.");
+        return;
+      }
+
+      const db = loadDB();
+      if(db[id]){
+        showError("This Student ID is already registered. Please log in.");
+        return;
+      }
+
+      const salt = new Uint8Array(16);
+      crypto.getRandomValues(salt);
+      const hash = await hashPassword(pass, salt);
+
+      db[id] = {
+        name, email,
+        salt: toB64(salt),
+        hash
+      };
+      saveDB(db);
+
+      showOk("Registration complete! You can now log in.");
+      // Prefill login ID, switch to login
+      $("#logId").value = id;
+      $("#logPass").focus();
+      setTimeout(() => setTab("login"), 600);
+    });
+
+    // Login handler
+    let redirectTimer = null;
+    formLogin.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("#logId").value.trim();
+      const pass = $("#logPass").value;
+      const db = loadDB();
+      const rec = db[id];
+
+      if(!rec){
+        showError("Account not found. Please check your Student ID or register.");
+        return;
+      }
+      const salt = fromB64(rec.salt);
+      const hash = await hashPassword(pass, salt);
+      if(hash !== rec.hash){
+        showError("Incorrect password. Please try again.");
+        return;
+      }
+
+      // Success
+      msgError.style.display = "none";
+      msgOk.style.display = "none";
+      formRegister.style.display = "none";
+      formLogin.style.display = "none";
+      successView.style.display = "block";
+
+      // Set link and start redirect
+      const btn = $("#formLinkBtn");
+      btn.href = FORM_URL;
+
+      startConfetti(120);
+      startRedirect();
+    });
+
+    function startRedirect(){
+      const countEl = $("#count");
+      const barSpan = document.querySelector(".bar > span");
+      let remaining = REDIRECT_SECONDS;
+      countEl.textContent = remaining;
+
+      clearInterval(redirectTimer);
+      redirectTimer = setInterval(() => {
+        remaining--;
+        countEl.textContent = remaining;
+        if(remaining <= 0){
+          clearInterval(redirectTimer);
+          window.open(FORM_URL, "_blank", "noopener");
+        }
+      }, 1000);
+
+      $("#stayHere").onclick = () => {
+        clearInterval(redirectTimer);
+        barSpan.style.animation = "none";
+        $(".countdown").innerHTML = "You can open the form using the button above anytime.";
+      };
+    }
+
+    // Confetti generator
+    function startConfetti(pieces = 100){
+      const colors = ["#7cf3e3", "#44d2c9", "#6ac9ff", "#a694ff", "#ffd166", "#ff6b6b"];
+      const box = $("#confetti");
+      box.innerHTML = "";
+      const W = window.innerWidth;
+
+      for (let i = 0; i < pieces; i++){
+        const s = document.createElement("div");
+        s.className = "confetti-piece";
+        const size = 8 + Math.random() * 6;
+        s.style.width = `${size}px`;
+        s.style.height = `${size * 1.6}px`;
+        s.style.background = colors[i % colors.length];
+        s.style.left = `${Math.random() * W}px`;
+        s.style.top = `${-20 - Math.random() * 120}px`;
+        s.style.transform = `rotate(${Math.random()*360}deg)`;
+        const dur = 3000 + Math.random() * 2500;
+        const delay = Math.random() * 200;
+        s.style.animationDuration = `${dur}ms`;
+        s.style.animationDelay = `${delay}ms`;
+        s.style.borderRadius = Math.random() > 0.5 ? "2px" : "50% 20% 40% 10%";
+        s.style.filter = "saturate(120%)";
+        box.appendChild(s);
+      }
+
+      // Clean up after a while
+      setTimeout(() => { box.innerHTML = ""; }, 7000);
+    }
+
+    // Footer helpers
+    $("#year").textContent = new Date().getFullYear();
+
+    // Clear demo data (for testing)
+    $("#clearDemo").addEventListener("click", (e) => {
+      e.preventDefault();
+      if(confirm("Clear locally stored demo accounts?")){
+        localStorage.removeItem(DB_KEY);
+        showOk("Demo data cleared.");
+      }
+    });
+  </script>
+<script type="text/javascript" src="js/script.js"></script>
+</body>
+</html>
